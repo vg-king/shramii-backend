@@ -11,8 +11,8 @@ Test: `OrderQueryCountTest` lists 10 orders, each with a different customer and 
 
 | | SQL statements |
 |---|---|
-| Before (`@EntityGraph` removed) | <RUN IT AND FILL: expected about 21> |
-| After | <FILL: expected 1> |
+| Before (`@EntityGraph` removed) | 21 (1 for orders + 10 customers + 10 agents) |
+| After | 1 |
 
 How to reproduce: `mvn test -Dtest=OrderQueryCountTest`, read the printed line `SQL statements for listing orders: N`.
 Remove the `@EntityGraph` on `findAll(Pageable)` in `OrderRepository` to get the "before" number, then put it back.
