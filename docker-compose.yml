@@ -17,7 +17,7 @@ services:
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/shramii
       MONGO_URI: mongodb://mongo:27017/shramii
-    ports: ["8080:8080"]
+    ports: ["8081:8080"]
     depends_on: [postgres, mongo]
 volumes:
   pgdata:
