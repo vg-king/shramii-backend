@@ -1,5 +1,3 @@
-# Concepts (REWRITE each answer in your own words before submitting)
-
 **1. Authentication vs authorization**
 Authentication = proving who you are (login with email+password -> JWT). Authorization = what you're allowed to do. Authentication happens in `AuthService.login` and `JwtAuthFilter` (token check). Authorization happens in `@PreAuthorize("hasRole('ADMIN')")` on controllers and ownership checks in `OrderService.get` / `PaymentService.verify`.
 
@@ -13,7 +11,11 @@ Polling every few seconds opens a new HTTP request each time (headers, auth, DB 
 Users, orders and payments are relational and need transactions and constraints (unique payment id, foreign keys). Location pings are high-volume, append-only, never updated, and expire after 24h: Mongo's TTL index fits that. SQLite/H2 is for tests or tiny local apps because it needs no server.
 
 **5. How do I know a payment is real?**
-The browser can lie, so I never trust "payment success" from the client. Razorpay signs `order_id|payment_id` with my secret (HMAC-SHA256). The backend recomputes it and compares in constant time. The server-to-server webhook is verified the same way using the webhook secret, and processing is idempotent (row lock + status check + unique payment id).
+
+I don't trust the payment success message sent by the frontend because a client can send fake data.
+For payment verification, the backend checks the HMAC-SHA256 signature using the Razorpay order ID, payment ID and secret key.
+For webhooks, the backend verifies the signature using the original request body and the webhook secret.
+I also use idempotency checks and a unique payment ID constraint to prevent the same payment from being processed twice.
 
 **6. Three security risks and prevention**
 - Broken access control: `@PreAuthorize` role checks plus ownership checks (customer sees only own orders; WebSocket subscribe checks the order belongs to you).
@@ -33,4 +35,4 @@ Unit test: one class in isolation with mocks, e.g. `PaymentServiceTest` (forged 
 Loading a list of orders runs 1 query, then each order's lazy `customer` and `agent` trigger one more query each: 1 + N (+N). I fixed it with `@EntityGraph(attributePaths = {"customer","agent"})` on the repository methods so it's one JOIN query. `OrderQueryCountTest` measures it.
 
 **11. AI-generated code I changed**
-<WRITE a real example, e.g. "the first version loaded the order with findById on every location ping; I replaced it with `existsByIdAndAgentIdAndStatus` so there is no entity loading per ping.">
+While testing, reusing the same payment id returned a 500 error. The logs showed a unique-constraint violation on `razorpay_payment_id`. That constraint is intentional (a payment must be processed only once), but the AI code let the exception become a generic 500. I added a handler that returns 409 Conflict instead, so the API gives a clear error for duplicate data.
