@@ -19,6 +19,9 @@ docker compose up --build -d app  # app on http://localhost:8081
 - If you run with `mvn spring-boot:run` instead of Docker, the app is on port 8080.
 - Host ports used: app 8081, Postgres 5432, MongoDB 27018 (changed from defaults to avoid conflicts on my machine).
 
+**Demo video:** <https://drive.google.com/file/d/1n_ow1ZQk04AEghjzJEQDUKp4NqYcwKwO/view?usp=sharing>
+(Note: the audio is slightly out of sync with the screen near the end of the recording.)
+
 ### Run the tests (no Maven needed, H2 database, Mongo is mocked)
 
 ```bash
